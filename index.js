@@ -29,10 +29,13 @@ const REGION_ROLES = [
 ];
 
 const PLATFORM_ROLES = [
-  { emoji: "🖥️", name: "PC",      desc: "Playing Dei Hood on PC." },
-  { emoji: "📱", name: "MOBILE",  desc: "Playing Dei Hood on Mobile." },
-  { emoji: "🎮", name: "CONSOLE", desc: "Playing Dei Hood on Console." },
+  { emoji: "🖥️", name: "Device:PC",      desc: "Playing Dei Hood on PC." },
+  { emoji: "📱", name: "Device:MOBILE",  desc: "Playing Dei Hood on Mobile." },
+  { emoji: "🎮", name: "Device:CONSOLE", desc: "Playing Dei Hood on Console." },
 ];
+
+// Old role names to delete
+const OLD_PLATFORM_ROLES = ["PC", "MOBILE", "CONSOLE"];
 
 // ── Emoji matching helper ─────────────────────────────────────────────────────
 function getEmojiIdentifier(emoji) {
@@ -85,6 +88,18 @@ async function resolveGuildEmojis(guild) {
     else console.warn(`[WARN] Custom emoji '${cfg.emojiName}' not found — using fallback`);
   }
   return resolved;
+}
+
+async function deleteOldRoles(guild) {
+  await guild.roles.fetch();
+  for (const oldRoleName of OLD_PLATFORM_ROLES) {
+    const role = guild.roles.cache.find(r => r.name.toUpperCase() === oldRoleName.toUpperCase());
+    if (role) {
+      await role.delete("Replaced with Device: prefix roles")
+        .then(() => console.log(`[INFO] Deleted old role: ${role.name}`))
+        .catch(err => console.error(`[ERROR] Failed to delete role '${oldRoleName}':`, err.message));
+    }
+  }
 }
 
 async function ensureRolesExist(guild) {
@@ -247,6 +262,9 @@ client.once("ready", async () => {
   guild = guild ?? client.guilds.cache.first() ?? null;
 
   if (guild) {
+    // Delete old platform roles first
+    await deleteOldRoles(guild);
+    // Then ensure new roles exist
     await ensureRolesExist(guild);
   } else {
     console.warn("[WARN] Could not find guild — skipping role setup.");
