@@ -162,20 +162,22 @@ async function handleReaction(reaction, user, add) {
   const platformMessageId = process.env.SELF_ROLES_PLATFORM_MESSAGE_ID;
   const msgId = reaction.message.id;
   const emojiName = reaction.emoji.name ?? "";
+  const emojiStr = reaction.emoji.toString();
 
   let roleName;
   if (msgId === notifMessageId) {
-    roleName = NOTIFICATION_ROLES.find(r => r.emoji === emojiName)?.name;
+    roleName = NOTIFICATION_ROLES.find(r => r.emoji === emojiName || r.emoji === emojiStr)?.name;
   } else if (msgId === regionMessageId) {
-    roleName = REGION_ROLES.find(r => r.emojiName === emojiName || r.emoji === emojiName)?.name;
+    // Match by custom emoji name OR by Unicode emoji string
+    roleName = REGION_ROLES.find(r => r.emojiName === emojiName || r.emoji === emojiStr)?.name;
   } else if (msgId === platformMessageId) {
-    roleName = PLATFORM_ROLES.find(r => r.emoji === emojiName)?.name;
+    roleName = PLATFORM_ROLES.find(r => r.emoji === emojiName || r.emoji === emojiStr)?.name;
   } else {
     return; // not one of our messages
   }
 
   if (!roleName) {
-    console.warn(`[WARN] No role matched emoji '${emojiName}' on message ${msgId}`);
+    console.warn(`[WARN] No role matched emoji '${emojiName}' (${emojiStr}) on message ${msgId}`);
     return;
   }
 
@@ -267,3 +269,4 @@ client.login(token).catch(err => {
   console.error("[ERROR] Login failed:", err.message);
   process.exit(1);
 });
+
