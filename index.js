@@ -34,6 +34,14 @@ const PLATFORM_ROLES = [
   { emoji: "🎮", name: "CONSOLE", desc: "Playing Dei Hood on Console." },
 ];
 
+// ── Emoji matching helper ─────────────────────────────────────────────────────
+function getEmojiIdentifier(emoji) {
+  // For custom emojis: return the name
+  if (emoji.name) return emoji.name;
+  // For Unicode emojis: return the emoji string itself
+  return emoji.toString();
+}
+
 // ── Embed builders ────────────────────────────────────────────────────────────
 function buildNotifEmbed() {
   const lines = NOTIFICATION_ROLES.map(r => `${r.emoji} **${r.name}**\n${r.desc}`).join("\n\n");
@@ -161,21 +169,26 @@ async function handleReaction(reaction, user, add) {
   const regionMessageId   = process.env.SELF_ROLES_REGION_MESSAGE_ID;
   const platformMessageId = process.env.SELF_ROLES_PLATFORM_MESSAGE_ID;
   const msgId = reaction.message.id;
-  const emojiName = reaction.emoji.name ?? "";
+  
+  // Get the emoji identifier (name for custom, string for Unicode)
+  const emojiId = getEmojiIdentifier(reaction.emoji);
 
   let roleName;
   if (msgId === notifMessageId) {
-    roleName = NOTIFICATION_ROLES.find(r => r.emoji === emojiName)?.name;
+    // Match notification roles by emoji string
+    roleName = NOTIFICATION_ROLES.find(r => r.emoji === emojiId)?.name;
   } else if (msgId === regionMessageId) {
-    roleName = REGION_ROLES.find(r => r.emojiName === emojiName || r.emoji === emojiName)?.name;
+    // Match region roles by custom emoji name OR Unicode emoji string
+    roleName = REGION_ROLES.find(r => r.emojiName === emojiId || r.emoji === emojiId)?.name;
   } else if (msgId === platformMessageId) {
-    roleName = PLATFORM_ROLES.find(r => r.emoji === emojiName)?.name;
+    // Match platform roles by emoji string
+    roleName = PLATFORM_ROLES.find(r => r.emoji === emojiId)?.name;
   } else {
     return; // not one of our messages
   }
 
   if (!roleName) {
-    console.warn(`[WARN] No role matched emoji '${emojiName}' on message ${msgId}`);
+    console.warn(`[WARN] No role matched emoji '${emojiId}' on message ${msgId}`);
     return;
   }
 
@@ -267,3 +280,4 @@ client.login(token).catch(err => {
   console.error("[ERROR] Login failed:", err.message);
   process.exit(1);
 });
+
