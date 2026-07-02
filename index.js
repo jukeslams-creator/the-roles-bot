@@ -14,8 +14,8 @@ http.createServer((_, res) => { res.writeHead(200); res.end("ok"); }).listen(POR
 // ── Role configs ──────────────────────────────────────────────────────────────
 const NOTIFICATION_ROLES = [
   { emoji: "📢", name: "NEWS",         desc: "Get notified for all news." },
-  { emoji: "💻", name: "UPDATES",      desc: "Get notified for all Dei Hood Game Updates." },
-  { emoji: "🗺️", name: "UPDATES LEAK", desc: "Get notified for all Dei Hood next update sneak peaks." },
+  { emoji: "💻", name: "UPDATES",      desc: "Get notified for all Dav Hood Game Updates." },
+  { emoji: "🗺️", name: "UPDATES LEAK", desc: "Get notified for all Dav Hood next update sneak peaks." },
   { emoji: "⭐", name: "EVENTS",       desc: "Get notified for all the events we host." },
   { emoji: "📊", name: "POLLS",        desc: "Get notified for all Game Or Server Polls, Not roles polls." },
   { emoji: "❓", name: "EXTRAS",       desc: "Get notified for extra announcements." },
@@ -29,9 +29,9 @@ const REGION_ROLES = [
 ];
 
 const PLATFORM_ROLES = [
-  { emoji: "🖥️", name: "Device:PC",      desc: "Playing Dei Hood on PC." },
-  { emoji: "📱", name: "Device:MOBILE",  desc: "Playing Dei Hood on Mobile." },
-  { emoji: "🎮", name: "Device:CONSOLE", desc: "Playing Dei Hood on Console." },
+  { emoji: "🖥️", name: "Device:PC",      desc: "Playing Dav Hood on PC." },
+  { emoji: "📱", name: "Device:MOBILE",  desc: "Playing Dav Hood on Mobile." },
+  { emoji: "🎮", name: "Device:CONSOLE", desc: "Playing Dav Hood on Console." },
 ];
 
 // Old role names to delete
@@ -72,7 +72,7 @@ function buildPlatformEmbed() {
   const lines = PLATFORM_ROLES.map(r => `${r.emoji} **${r.name}**\n${r.desc}`).join("\n\n");
   return new EmbedBuilder()
     .setTitle("🕹️ Platform Roles")
-    .setDescription(`Select the device you play Dei Hood on!\n\n${lines}`)
+    .setDescription(`Select the device you play Dav Hood on!\n\n${lines}`)
     .setColor(0x2b2d31)
     .setFooter({ text: "React below to add or remove a role" });
 }
